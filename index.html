@@ -1,1 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Simplanner helps university students organize study tasks, lecture notes, and exam dates in one place.">
+  <title>Simplanner | Student Study Planner</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="Simplanner home">
+        <span class="brand-mark" aria-hidden="true">S</span>
+        <span>Simplanner<span class="brand-dot">.</span></span>
+      </a>
+      <span class="version">STUDENT PLANNER <span class="version-separator">/</span> VERSION 0.5</span>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="main-heading">
+        <span class="eyebrow"><span class="eyebrow-dot"></span> YOUR STUDENT WORKSPACE</span>
+        <h1 id="main-heading">Make room for <em>what matters.</em></h1>
+        <p>Tasks, lecture notes and exam dates — organized in one simple place.</p>
+      </section>
+
+      <section class="overview" aria-label="Planner overview">
+        <div class="overview-card"><span class="overview-icon" aria-hidden="true">✓</span><div><strong id="open-task-count">0</strong><span>Active tasks</span></div></div>
+        <div class="overview-card"><span class="overview-icon notes-icon" aria-hidden="true">▤</span><div><strong id="note-count">0</strong><span>Lecture notes</span></div></div>
+        <div class="overview-card"><span class="overview-icon exams-icon" aria-hidden="true">◷</span><div><strong id="upcoming-exam-count">0</strong><span>Upcoming deadlines</span></div></div>
+      </section>
+
+      <nav class="section-nav" aria-label="Planner sections">
+        <button type="button" class="nav-button active" data-view="tasks" aria-pressed="true">✓ <span>Study tasks</span></button>
+        <button type="button" class="nav-button" data-view="notes" aria-pressed="false">▤ <span>Lecture notes</span></button>
+        <button type="button" class="nav-button" data-view="exams" aria-pressed="false">◷ <span>Assessments</span></button>
+      </nav>
+
+      <section id="tasks-view" class="view" aria-labelledby="tasks-heading">
+        <div class="section-heading"><div><h2 id="tasks-heading">Study tasks</h2><p>Plan your coursework and keep track of what is done.</p></div></div>
+        <div class="content-grid">
+          <section class="panel" aria-labelledby="add-task-heading">
+            <h3 id="add-task-heading">Add a new task</h3>
+            <p class="panel-subtitle">Choose a task. You can add details and change its status later.</p>
+            <form id="task-form">
+              <label for="task-select">Study task</label>
+              <select id="task-select" required>
+                <option value="" selected disabled>Choose from the list</option>
+                <option value="Study for a mathematics quiz">Study for a mathematics quiz</option>
+                <option value="Complete a programming assignment">Complete a programming assignment</option>
+                <option value="Prepare an English presentation">Prepare an English presentation</option>
+                <option value="Write a laboratory report">Write a laboratory report</option>
+                <option value="Review lecture notes">Review lecture notes</option>
+                <option value="Read an assigned course chapter">Read an assigned course chapter</option>
+                <option value="Prepare for a final exam">Prepare for a final exam</option>
+                <option value="Finish a group project task">Finish a group project task</option>
+                <option value="Submit a homework assignment">Submit a homework assignment</option>
+                <option value="__other__">Other — write my own task</option>
+              </select>
+              <div id="custom-task-wrap" hidden><label for="custom-task">Your own task</label><input id="custom-task" maxlength="120" placeholder="e.g. Prepare for a physics lab"></div>
+              <label for="task-deadline">Deadline</label>
+              <input id="task-deadline" type="date" required>
+              <button class="primary-button" type="submit">+ Add task</button>
+            </form>
+            <p id="task-message" class="form-message" role="status" aria-live="polite"></p>
+          </section>
+          <section class="panel list-panel" aria-labelledby="task-list-heading">
+            <div class="panel-heading"><h3 id="task-list-heading">My tasks</h3><span id="task-count" class="count-pill">0 tasks</span></div>
+            <p id="task-empty" class="empty-state">Your task list is empty.<br>Choose a task to get started.</p>
+            <ul id="task-list" class="item-list" aria-label="Study tasks"></ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- LECTURE NOTES: manually create a subject and store notes inside it. -->
+      <section id="notes-view" class="view" aria-labelledby="notes-heading" hidden>
+        <div class="section-heading">
+          <div>
+            <h2 id="notes-heading">Lecture notes</h2>
+            <p>Create a subject and keep all your lecture notes together.</p>
+          </div>
+        </div>
+
+        <section class="panel subject-create-panel" aria-labelledby="create-note-subject-heading">
+          <div>
+            <h3 id="create-note-subject-heading">Create a subject</h3>
+            <p class="panel-subtitle">Type your subject name. A separate area for notes will appear below.</p>
+          </div>
+          <form id="note-subject-form" class="subject-form">
+            <div class="subject-input-group">
+              <label for="note-subject-name">Subject name</label>
+              <input id="note-subject-name" type="text" maxlength="80" placeholder="e.g. Technologies for Group Work" required>
+            </div>
+            <button class="primary-button" type="submit">+ Add subject</button>
+          </form>
+          <p id="note-subject-message" class="form-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="subjects-heading">
+          <div>
+            <h3>My lecture subjects</h3>
+            <p>Open a subject card to add, edit or review its notes.</p>
+          </div>
+          <span id="notes-count-label" class="count-pill">0 notes</span>
+        </div>
+        <p id="note-empty" class="empty-state">No subjects yet.<br>Create your first subject above.</p>
+        <div id="notes-board" class="subjects-board" aria-label="Lecture subjects with notes"></div>
+      </section>
+
+      <!-- ASSESSMENTS: manually create a subject, then schedule dates inside it. -->
+      <section id="exams-view" class="view" aria-labelledby="exams-heading" hidden>
+        <div class="section-heading">
+          <div>
+            <h2 id="exams-heading">Assessments & deadlines</h2>
+            <p>Create your subjects and organize exams, quizzes and project deadlines within each one.</p>
+          </div>
+        </div>
+
+        <section class="panel subject-create-panel" aria-labelledby="create-subject-heading">
+          <div>
+            <h3 id="create-subject-heading">Create a subject</h3>
+            <p class="panel-subtitle">Enter the name yourself. A separate subject area will appear below.</p>
+          </div>
+          <form id="subject-form" class="subject-form">
+            <div class="subject-input-group">
+              <label for="subject-name">Subject name</label>
+              <input id="subject-name" type="text" maxlength="80" placeholder="e.g. Programming Fundamentals" required>
+            </div>
+            <button class="primary-button" type="submit">+ Add subject</button>
+          </form>
+          <p id="subject-message" class="form-message" role="status" aria-live="polite"></p>
+        </section>
+
+        <div class="subjects-heading">
+          <div>
+            <h3>My subjects</h3>
+            <p>Choose a subject to add its assessment or submission deadline.</p>
+          </div>
+          <span id="exams-count-label" class="count-pill">0 deadlines</span>
+        </div>
+        <p id="exams-empty" class="empty-state">No subjects yet.<br>Create your first subject above.</p>
+        <div id="subjects-board" class="subjects-board" aria-label="Subjects with assessments and deadlines"></div>
+      </section>
+
+      <!-- Task details: edit the title, deadline, status and task-specific notes. -->
+      <dialog id="task-dialog" class="task-dialog" aria-labelledby="task-dialog-heading">
+        <form id="task-details-form" class="task-dialog-inner">
+          <div class="dialog-heading">
+            <div>
+              <span class="dialog-eyebrow">TASK DETAILS</span>
+              <h2 id="task-dialog-heading">Edit your task</h2>
+              <p>Update the task, progress and notes.</p>
+            </div>
+            <button id="task-close" type="button" class="dialog-close" aria-label="Close task details">×</button>
+          </div>
+          <label for="detail-title">Task name</label>
+          <input id="detail-title" type="text" maxlength="120" required>
+          <div class="two-fields">
+            <div>
+              <label for="detail-deadline">Deadline</label>
+              <input id="detail-deadline" type="date" required>
+            </div>
+            <div>
+              <label for="detail-status">Task status</label>
+              <select id="detail-status" required>
+                <option value="planned">Planned</option>
+                <option value="todo">To do</option>
+                <option value="in_progress">In progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <label for="detail-notes">Notes for this task</label>
+          <textarea id="detail-notes" rows="6" maxlength="4000" placeholder="e.g. Revise chapters 2–4, check the lecture slides, ask about exercise 5..."></textarea>
+          <p class="input-hint">These notes belong to this task. Lecture notes have their own separate section.</p>
+          <p id="detail-message" class="form-message" role="status" aria-live="polite"></p>
+          <div class="dialog-actions">
+            <button id="task-cancel" type="button" class="secondary-button">Cancel</button>
+            <button type="submit" class="primary-button">Save changes</button>
+          </div>
+        </form>
+      </dialog>
+
+      <footer class="footer"><span>◈ Simplanner — plan smarter, study calmer.</span><span>Data stays in this browser (localStorage). No account or server required.</span></footer>
+    </main>
+  </div>
+</body>
+</html>
 
